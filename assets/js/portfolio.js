@@ -121,6 +121,38 @@
   ];
 
   // ==================== 2. LIVE INTERACTIVE PROJECTS ====================
+  const EXTERNAL_SHOWCASE_PROJECTS = [
+    { id: "proj-jayed-portfolio", title: "Jayed Portfolio", link: "https://jayed-portfolio.pages.dev/" },
+    { id: "proj-seen-obscura", title: "Seen Obscura — Feed", link: "https://seenobscura.vercel.app/feed" },
+    { id: "proj-seen-bazar", title: "Seen Bazar", link: "https://seen-bazar.pages.dev/?fresh=1" },
+    { id: "proj-jayed-vercel", title: "Jayed Jaman Seen — Vercel", link: "https://jayed-jaman-seen.vercel.app/" },
+    { id: "proj-seen-worker", title: "Seen — Studio Worker", link: "https://seen.seenstudio.workers.dev/" },
+    { id: "proj-seen-studio", title: "Seen Studio", link: "https://seen-studio.pages.dev/" },
+    { id: "proj-seen-services", title: "Seen Services", link: "https://seen-services.pages.dev/" },
+    { id: "proj-seen-bites", title: "Seen Bites", link: "https://seen-bites.pages.dev/?v=final" },
+    { id: "proj-seen-studio-store", title: "Seen Studio Store", link: "https://seen-studio-store.pages.dev/" },
+    { id: "proj-seen-vault", title: "Seen Vault", link: "https://seenvault.vercel.app/" },
+    { id: "proj-jjseen", title: "JJSeen", link: "https://jjseen.pages.dev/" },
+    { id: "proj-jayed-pages", title: "Jayed Jaman Seen — Pages", link: "https://jayed-jaman-seen.pages.dev/" },
+    { id: "proj-student-id-pages", title: "Student ID Portal", link: "https://student-id-portal.pages.dev/" },
+    { id: "proj-jayed-seen-worker", title: "Jayed Seen — Studio Worker", link: "https://jayed-seen.seenstudio.workers.dev/" }
+  ].map(project => ({
+    ...project,
+    cat: "webapp",
+    badge: "Live Website",
+    thumbClass: "thumb-apex",
+    thumbLabel: "LIVE WEBSITE • EXTERNAL SHOWCASE",
+    thumbTitle: project.title,
+    thumbTagline: "Open the live website to explore the complete project.",
+    subtitle: "Live Website • External Showcase",
+    desc: `Visit ${project.title} in a new tab to explore the live website.`,
+    bullets: [`Open ${project.title} using the Visit Website link.`],
+    tags: ["Live Website", "External Showcase"],
+    liveUrl: "",
+    externalOnly: true,
+    ctaLabel: "Visit Website ↗"
+  }));
+
   const DEFAULT_PROJECTS = [
     {
       id: "proj-apex-wp",
@@ -231,7 +263,8 @@
       liveUrl: "",
       link: "https://www.linkedin.com/in/jayed-jaman-seen-b540b8334/",
       ctaLabel: "View LinkedIn ↗"
-    }
+    },
+    ...EXTERNAL_SHOWCASE_PROJECTS
   ];
   const PROJECTS_STORE_KEY = "jjs-studio-projects-v2";
   let PROJECTS_DATA = [...DEFAULT_PROJECTS];
@@ -564,7 +597,9 @@
 
     container.innerHTML = matches.length ? matches.map(p => {
       const hasLive = Boolean(p.liveUrl);
-      const addressLabel = hasLive
+      const addressLabel = p.externalOnly
+        ? p.link.replace(/^https?:\/\//, "")
+        : hasLive
         ? (p.id === "proj-id-portal" ? "student-id-portal-1.onrender.com (instant preview)" : p.liveUrl.replace(/^\.?\//, ""))
         : "Case Study • " + p.thumbTitle;
       return `
@@ -573,13 +608,15 @@
             <div class="project-browserbar">
               <span class="browser-lights"><span style="background:#f87171"></span><span style="background:#fbbf24"></span><span style="background:#34d399"></span></span>
               <span class="browser-address">${safeText(addressLabel)}</span>
-              <button class="browser-action" type="button" data-project-action="reset" data-id="${p.id}" title="Reset preview">↻</button>
-              <button class="browser-action" type="button" data-project-action="lab" data-id="${p.id}">Expand ↗</button>
+              ${p.externalOnly ? "" : `<button class="browser-action" type="button" data-project-action="reset" data-id="${p.id}" title="Reset preview">↻</button>`}
+              ${p.externalOnly
+                ? `<a class="browser-action" href="${safeText(p.link)}" target="_blank" rel="noopener noreferrer">Visit ↗</a>`
+                : `<button class="browser-action" type="button" data-project-action="lab" data-id="${p.id}">Expand ↗</button>`}
             </div>
             <div class="project-viewport" data-project-viewport="${p.id}">
               ${projectPreviewMarkup(p)}
             </div>
-            <div class="project-controls">
+            ${p.externalOnly ? "" : `<div class="project-controls">
               <div class="flex gap-1.5">
                 <button class="browser-action active" type="button" data-device="desktop" data-id="${p.id}">Desktop</button>
                 <button class="browser-action" type="button" data-device="tablet" data-id="${p.id}">Tablet</button>
@@ -589,7 +626,7 @@
                 <button class="browser-action active" type="button" data-preview-mode="overview" data-id="${p.id}">Overview</button>
                 ${hasLive ? `<button class="browser-action" type="button" data-preview-mode="live" data-id="${p.id}">Live Preview</button>` : ""}
               </div>
-            </div>
+            </div>`}
           </div>
 
           <div class="space-y-2">
@@ -1237,7 +1274,10 @@ LANGUAGES
       if (local) {
         const parsed = JSON.parse(local);
         if (Array.isArray(parsed) && parsed.length) {
-          PROJECTS_DATA = parsed;
+          PROJECTS_DATA = [
+            ...parsed,
+            ...EXTERNAL_SHOWCASE_PROJECTS.filter(project => !parsed.some(saved => saved.id === project.id))
+          ];
           return;
         }
       }
